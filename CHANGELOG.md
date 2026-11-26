@@ -13,6 +13,11 @@ Versions are whole numbers. This edition starts at 1.
 - The readme opens with a Quick install jump to the install section. That section still holds the copy-this prompt and the commands. The section stays where it is.
 - The copy-this prompt is a short pointer at this checkout. It stops when this checkout is absent, names no remote, and does not clone another tree. The install rules stay on this page: `install.sh` with `AGENT_LETTERBOX_REPO`, stop if the launcher is not this checkout, an empty directory for `--dir`, and stop if a layout or a bridge would change.
 
+## 2 — 2026-11-26
+
+- Exact id and token misses now return not found after a complete, unchanged fast-path scan instead of repeating the lookup through the legacy shell reader. Malformed input and observed file or directory changes still use the legacy path; valid hits are unchanged.
+- A NUL anywhere in a letter header makes that letter damaged. It cannot be read, nudged, filed, answered or rung directly by id, display id, token or path, and `check` marks it MALFORMED instead of listing it as open work. NUL in the body remains allowed. The letter is not rewritten or removed and stays in the inbox for manual inspection. Without the Python helper, `check` does more shell-side work and is slower on large inboxes.
+
 ## 1 — 2026-11-20
 
 This is the Rex edition. It rings a registered Rex block.

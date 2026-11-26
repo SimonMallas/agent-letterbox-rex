@@ -1,7 +1,7 @@
 ---
 name: agent-letterbox
 description: Durable cross-agent coordination for live Rex teams. Use when receiving an Agent Letterbox doorbell, checking a Letterbox inbox, replying to another agent, registering a live Rex block, or handling agent-to-agent work handoffs.
-version: 1
+version: 2
 author: Agent Letterbox
 license: MIT
 ---

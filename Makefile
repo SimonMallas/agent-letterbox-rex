@@ -62,6 +62,7 @@ test:
 	./tests/test_rex_adapter.sh
 	./tests/test_doorbell_docs_drift.sh
 	./tests/test_doorbell_docs_drift_mutation.sh
+	bash tests/test_ring_selected_box.sh
 	./tests/test_ring_lookup_retry.sh
 	./tests/test_ring_mixed_version.sh
 	./tests/test_bridge_reply.sh

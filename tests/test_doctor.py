@@ -1,6 +1,8 @@
 import importlib.util
 import json
 import os
+import sys
+import time
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,9 +12,18 @@ base = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('doctor', base / 'lib/doctor/doctor.py')
 d = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(d)
-EDITION = base.name.split('-extras-')[1].split('-')[0]
+EDITION = 'rex'
 
 class Registration(unittest.TestCase):
+    def test_rex_probe_timeout_bounds_a_child_with_inherited_output(self):
+        started = time.monotonic()
+        with patch.object(d, 'TIMEOUT', 0.25):
+            result = d.run([sys.executable, '-c',
+                            'import subprocess,time; subprocess.Popen(["sleep","20"]); time.sleep(20)'],
+                           with_status=True)
+        self.assertIsNone(result)
+        self.assertLess(time.monotonic() - started, 2)
+
     def test_live_stale_unavailable(self):
         with tempfile.TemporaryDirectory() as box:
             os.environ.pop('LETTERBOX_' + EDITION.upper() + '_REGISTRY', None)
@@ -33,7 +44,7 @@ class Registration(unittest.TestCase):
             with patch.dict(os.environ, env, clear=True):
                 if EDITION == 'rex':
                     for code, want in [(0, 'ok'), (3, 'stale'), (4, 'unknown')]:
-                        with patch.object(d.subprocess, 'run', return_value=type('Result', (), {'returncode': code})()):
+                        with patch.object(d, 'run', return_value=(code, '')):
                             self.assertIn(want, d.registration(box, 'a'))
                 else:
                     for output, want in [(good, 'ok'), (missing, 'stale'), (None, 'unknown')]:

@@ -14,7 +14,7 @@ import sys
 TIMEOUT = 1.5
 
 
-def run(argv, env=None):
+def run(argv, env=None, with_status=False):
     """Bound execution and captured output, including subprocess descendants."""
     process = None
     selector = None
@@ -41,11 +41,12 @@ def run(argv, env=None):
                 return None
             chunks.append(data)
         remaining = max(0, deadline - time.monotonic())
-        if process.wait(timeout=remaining) != 0:
+        status = process.wait(timeout=remaining)
+        if status != 0 and not with_status:
             return None
         result = b''.join(chunks).decode('utf-8')
         completed = True
-        return result
+        return (status, result) if with_status else result
     except (OSError, UnicodeError, subprocess.TimeoutExpired):
         return None
     finally:
@@ -105,13 +106,12 @@ def registration(box, agent):
         binary = mac if os.access(mac, os.X_OK) else shutil.which('rex')
     if not binary:
         return 'unknown (rex unavailable)'
-    try:
-        p = subprocess.run([binary, '--autostart=false', '--timeout', '1s', '--color', 'never', 'block', 'inspect', block, '--json'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=TIMEOUT)
-    except (OSError, subprocess.TimeoutExpired):
+    observed = run([binary, '--autostart=false', '--timeout', '1s', '--color', 'never', 'block', 'inspect', block, '--json'], with_status=True)
+    if observed is None:
         return 'unknown (rex unavailable)'
-    if p.returncode == 3:
+    if observed[0] == 3:
         return 'stale (run letterbox rex register %s from its pane)' % agent
-    if p.returncode != 0:
+    if observed[0] != 0:
         return 'unknown (rex tree unavailable)'
     if current != block:
         return 'mismatch (registered block live; caller differs)'

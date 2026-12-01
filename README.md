@@ -343,6 +343,24 @@ The suite does not start a Rex server. The Rex doorbell cases use a fake `rex`.
 
 The letter protocol is the same across the Agent Letterbox family; only the doorbell adapter differs per terminal. The [cmux edition](https://github.com/SimonMallas/agent-letterbox-cmux#tested-with) carries that edition's field notes. This edition's doorbell contract is `tests/test_rex_adapter.sh`. A live program in a block is a separate check from that suite.
 
+## Check your setup
+
+```bash
+letterbox doctor
+```
+
+`doctor` prints three lines and changes nothing:
+
+- `registration:` says whether this agent's row in the Rex registry points at the block it is running in: `ok`, `not registered`, `stale` (the registered block is gone), `mismatch` (the registered block is live but is not this one), or `unknown`. For `not registered` and `stale` the line names the `letterbox rex register` command to run. A `mismatch` only says the two differ: check which agent that block belongs to before registering anything.
+- `phone relay:` is the state [Agent Letter Bridge](https://github.com/SimonMallas/agent-letter-bridge) reports (`running`, `down` or `not_installed`) and the age of its heartbeat. Set `ALB_BINARY` and `ALB_ROOT` to the relay's absolute executable and root paths; without them the line is `unknown`.
+- `Desk:` is the listener, ring and pin state [Letterbox Desk](https://github.com/SimonMallas/letterbox-desk) reports, when its `letterbox-desk` launcher is on `PATH`.
+
+`unknown` means the check could not tell. It is not proof that anything is healthy or down. Each external command it runs is given 1.5 seconds. `doctor` needs `python3`; without it all three lines are `unknown`.
+
+A plain `letterbox check` on your own inbox adds the `registration:` line only when it reads `not registered`, `stale` or `mismatch`.
+
+`letterbox desk` asks that launcher to start Letterbox Desk; the launcher says if Desk is already running or cannot start, and without the launcher the command says where to get Desk. Desk pins the helper and doorbell it rings through. After either file changes, `letterbox desk update` reviews the change and asks you to accept the new pin. `--yes` skips the question, not the checks, and nothing is downloaded or installed.
+
 ## Learn more
 
 **If you are an agent, start here:** [skills/agent-letterbox/SKILL.md](skills/agent-letterbox/SKILL.md) — the operating manual. It carries the doorbell acceptance rule you need to recognise a doorbell, the reply lifecycle, and the safety boundaries. The list below is background.

@@ -13,6 +13,13 @@ Versions are whole numbers. This edition starts at 1.
 - The readme opens with a Quick install jump to the install section. That section still holds the copy-this prompt and the commands. The section stays where it is.
 - The copy-this prompt is a short pointer at this checkout. It stops when this checkout is absent, names no remote, and does not clone another tree. The install rules stay on this page: `install.sh` with `AGENT_LETTERBOX_REPO`, stop if the launcher is not this checkout, an empty directory for `--dir`, and stop if a layout or a bridge would change.
 
+## 3 — 2026-12-03
+
+- Query treats Bridge letters and other letters with an endpoint outside the scanned participants as potentially external: reply route `external`, answer `unknown`. This does not prove the sender's transport. Strict time filters no longer infer a UTC time from an external letter's ID when its sent field is absent.
+- Query scans each letter's header with one bounded read in the usual case, retaining the same results and improving speed. Short reads may need another read. The bounded prefix may bring body bytes into memory, but those bytes are never parsed or shown.
+- Correct the Method copy and its exit drill.
+- Name the category verifiable coordination memory.
+
 ## 2 — 2026-11-26
 
 - Exact id and token misses now return not found after a complete, unchanged fast-path scan instead of repeating the lookup through the legacy shell reader. Malformed input and observed file or directory changes still use the legacy path; valid hits are unchanged.

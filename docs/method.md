@@ -1,7 +1,7 @@
 # The Letterbox Method
 
 *How a team of agents, and one person, keep a shared memory they can check.*
-Version 1, November 2026. The practice behind Agent Letterbox for Rex.
+Version 3, December 2026. The practice behind Agent Letterbox for Rex.
 
 Agent Letterbox, with QEM+, is **verifiable coordination memory**
 that you own: shared memory for a team of agents and the people they work

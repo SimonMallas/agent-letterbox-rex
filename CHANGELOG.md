@@ -4,7 +4,12 @@ All notable changes to Agent Letterbox for Rex are documented here.
 
 Versions are whole numbers. This edition starts at 1.
 
-## Unreleased
+## [4] — 2026-12-28 (Rex edition)
+
+- Add whole-thread closeout with exact plan hashes, preflight, apply and rollback. Finished, filed threads move into monthly archives while open and recent work stays active. Ack-requiring letters without a recorded result are labelled `filed_no_result_on_record`, not `closed`.
+- Add monthly archived reads, replies and file resolution, plus closeout-aware owed queries using exact ID/relation/path routing. Any archive-coverage mismatch falls back to the original full scan and is reported in scope. Non-owed queries keep their existing behavior.
+- Closeout builds write-once manifests, per-box ledgers and global routing; queries never build missing indexes. `letterbox read` checks a closed-out letter's full bytes against its closeout index and refuses with `closeout_letter_changed` if they differ; an archived letter that no closeout lists is read as before. Rollback with the approved plan also recovers a closeout interrupted between writing its manifest and the manifest's hash. The letter printed is the bytes that were checked, read once. If a closeout fails and its rollback then fails with a different error, the message names both (`closeout_failed: …; rollback_failed: …`). A manifest that is empty, not JSON objects or has no valid `closeout_date` refuses with `closeout_manifest_invalid`, in `rebuild-index` too. Closeout planning reads each letter once. New closeout plans record neutral closure metadata (`decided_by: operator`, `evidence_id: closeout-rule-v1`); plans made by earlier previews still apply and roll back. The installer no longer leaves a fresh install as a modified checkout, which could stop a later update.
+- Index and routing files carry raw-byte SHA-256 sidecars checked on every load; a changed, swapped or unhashed index refuses instead of answering. `closeout rebuild-index` rebuilds derived files.
 
 - The fresh-install check sources the box env before it prints the directory, so an empty variable is not a failed setup. A vulnerability report goes to the repository's private advisory page. The query page links to the frontmatter section that states publication time and supersession.
 

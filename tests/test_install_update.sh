@@ -25,6 +25,11 @@ first="$(bash "$root/install.sh" 2>&1)"
 [[ "$first" == *"Installed Agent Letterbox for Rex."* && "$first" == *"letterbox rex setup --agents"* ]] \
   || { printf 'FAIL: a first install gives the setup command:\n%s\n' "$first" >&2; exit 1; }
 
+# The installer marks its scripts executable. Every one of them is committed
+# executable, so a fresh install is an unmodified checkout.
+dirty="$(git -C "$tmp/install" status --porcelain)"
+[[ -z "$dirty" ]] || { printf 'FAIL: a fresh install is a modified checkout:\n%s\n' "$dirty" >&2; exit 1; }
+
 again="$(bash "$root/install.sh" 2>&1)"
 version="$(<"$tmp/install/VERSION")"
 [[ "$again" == *"Updated Agent Letterbox for Rex to $version."* ]] \
@@ -94,5 +99,16 @@ across="$(AGENT_LETTERBOX_INSTALL_DIR="$tmp/across" AGENT_LETTERBOX_BIN_DIR="$tm
 [[ "$across" != *"0.7."* ]] || bad "an update from an old number still speaks in that numbering: $across"
 [[ "$across" == *"Updated Agent Letterbox for Rex to $version."* ]] \
   || bad "an update from an old number does not name this version: $across"
+
+# An update that changes one of those scripts is taken, not stopped by a local
+# mode change the installer itself made.
+AGENT_LETTERBOX_INSTALL_DIR="$tmp/scripts" AGENT_LETTERBOX_BIN_DIR="$tmp/scripts-bin" bash "$root/install.sh" >/dev/null 2>&1
+for script in "$tmp/source"/tests/*.sh; do printf '# upstream change\n' >> "$script"; done
+git -C "$tmp/source" -c user.name=t -c user.email=t@example.invalid commit -q -am 'change every test script'
+scripts="$(AGENT_LETTERBOX_INSTALL_DIR="$tmp/scripts" AGENT_LETTERBOX_BIN_DIR="$tmp/scripts-bin" bash "$root/install.sh" 2>&1)" \
+  || bad "an update that changes the test scripts is stopped: $scripts"
+[[ "$scripts" == *"Updated Agent Letterbox for Rex to $version."* ]] || bad "that update does not say it updated: $scripts"
+[[ "$(tail -n 1 "$tmp/scripts/tests/test_ring_selected_box.sh")" == '# upstream change' ]] || bad "that update did not arrive"
+[[ -z "$(git -C "$tmp/scripts" status --porcelain)" ]] || bad "the updated install is a modified checkout"
 
 printf '%s\n' 'install update suite: PASS'

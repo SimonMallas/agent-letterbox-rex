@@ -25,6 +25,12 @@ local Rex blocks.
 - Public privacy, vocabulary, mutation, and early-abort test gates.
 - Local Rex only. This edition does not start the server.
 
+## Added in version 4
+
+- Whole-thread closeout moves finished, filed history into monthly archives while open and recent threads stay active.
+- Exact plan hashes, root binding, preflight, rollback and repeated-closeout chains protect archive mutations.
+- Archived exact reads, replies and file resolution use monthly paths; owed queries route through manifest-bound closeout indexes with a full-scan fallback.
+
 ## Next
 
 - Observe real use before adding more helper surface.

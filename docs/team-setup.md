@@ -51,6 +51,8 @@ A shell in front is `shell_foreground` and is not typed. A program that says it 
 
 Known limit: if the block is not a shell and not blocked, text already sitting in the block is joined to the doorbell, and Enter submits both. This edition does not detect or clear that text. See [rex.md](rex.md).
 
+`env.sh` is sourced as shell code when Letterbox loads the box doorbell configuration. It is not a data-only configuration file: anyone allowed to replace it can run commands as the invoking user. Keep it operator-owned and do not grant untrusted writers access to it.
+
 ## One handoff
 
 Requires a Rex server you already started, and a registered block. Send one letter between two agents. Confirm the inbox file and the doorbell, then the reply. This edition does not start the server (`--autostart=false`).
